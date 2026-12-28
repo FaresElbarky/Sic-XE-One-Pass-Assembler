@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIC/XE One-Pass Assembler — Step-by-step player</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>SIC/XE One-Pass Assembler</h1>
+    <p>Load a source file, press <b>Play</b>, and watch every line being assembled — with an explanation of each step.</p>
+  </div>
+  <div class="loader" id="loader">
+    <label class="drop" id="drop" tabindex="0">
+      <input id="file" type="file" accept=".txt,.asm,text/plain" hidden>
+      <span class="drop-icon" aria-hidden="true">📄</span>
+      <span><b>Choose a source file</b> or drop it here</span>
+      <small id="fileName">No file loaded</small>
+    </label>
+    <div class="samples">
+      <span>Or try an example:</span>
+      <button class="link" data-sample="SAMPLE.txt">SAMPLE.txt</button>
+      <button class="link" data-sample="ERRORS.txt">ERRORS.txt</button>
+    </div>
+  </div>
+</header>
+
+<section class="player" id="player" aria-label="Player controls">
+  <div class="buttons">
+    <button id="btnFirst" title="Back to the overview (Home)" disabled>⏮</button>
+    <button id="btnPrev" title="Previous step (←)" disabled>◀</button>
+    <button id="btnPlay" class="primary" title="Play / pause (Space)" disabled>▶ Play</button>
+    <button id="btnNext" title="Next step (→)" disabled>▶</button>
+    <button id="btnLast" title="Last step (End)" disabled>⏭</button>
+  </div>
+  <input id="progress" type="range" min="-1" max="-1" value="-1" disabled aria-label="Step">
+  <span id="stepLabel" class="step-label">—</span>
+  <label class="speed">Speed
+    <select id="speed">
+      <option value="4000">Slow</option>
+      <option value="2200" selected>Normal</option>
+      <option value="1100">Fast</option>
+      <option value="350">Very fast</option>
+    </select>
+  </label>
+  <button id="btnDownload" title="Download the object program, trace and rearranged source" disabled>⬇ Download outputs</button>
+</section>
+
+<main class="layout">
+  <!-- Program listing -->
+  <section class="card listing">
+    <h2>Program <small>(after R1 rearrangement)</small></h2>
+    <div class="scroll" id="listingScroll">
+      <table id="listing">
+        <thead><tr><th>Line</th><th>Orig</th><th>LOCCTR</th><th>Statement</th><th>Object code</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="empty" id="listingEmpty">Load a file to see its lines here.</p>
+    </div>
+  </section>
+
+  <section class="middle">
+    <article class="card now" id="now" aria-live="polite">
+      <h2 id="nowTitle">Welcome</h2>
+      <div id="nowBadges" class="badges"></div>
+      <div id="nowBody" class="explain">
+        <p>This page assembles a SIC/XE program in <b>one pass</b>,</p>
+        <ul>
+          <li><b>R1</b> first moves variable definitions right after START when that is safe.</li>
+          <li>Then every line is read once. Unknown symbols get <b>zeros</b> and are fixed later by
+            <b>correction T records</b>; literals are placed in pools at LTORG / END.</li>
+          <li>Each step shows what the line did, how its object code was built, and how SYMTAB, LITTAB and the
+            object program changed.</li>
+        </ul>
+        <p>Choose a file above (or an example) to begin.</p>
+      </div>
+    </article>
+    <section class="card log">
+      <h2>Play log <small>newest step first — click one to go back to it</small></h2>
+      <ol id="log" class="scroll"></ol>
+    </section>
+  </section>
+
+  <section class="side">
+    <section class="card">
+      <h2>SYMTAB</h2>
+      <div class="scroll small"><table id="sym"><thead><tr><th>Name</th><th>Address</th><th>Defined</th><th>Pending refs</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>LITTAB</h2>
+      <div class="scroll small"><table id="lit"><thead><tr><th>Literal</th><th>Len</th><th>Address</th><th>Placed</th><th>Pending refs</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>Object program so far</h2>
+      <div class="scroll records" id="records"></div>
+      <p class="legend"><span class="k open">open record</span><span class="k corr">correction</span><span class="k new">new this step</span></p>
+    </section>
+    <section class="card">
+      <h2>Errors <small id="errCount"></small></h2>
+      <div class="scroll small"><ul id="errors" class="errors"></ul></div>
+    </section>
+  </section>
+</main>
+
+<script src="assembler.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
